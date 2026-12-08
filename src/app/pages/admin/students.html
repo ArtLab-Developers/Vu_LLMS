@@ -1,0 +1,167 @@
+<header class="page-head">
+  <div>
+    <h1>Students & enrollments</h1>
+    <p>Here’s what’s happening at Skill Tech Pro.</p>
+  </div>
+  <div class="actions">
+    <button class="btn btn-outline" type="button" (click)="export()" [disabled]="loading()"><app-icon name="download" [size]="16" /> Export students</button>
+    @if (auth.role() === 'Admin') {
+      <button class="btn btn-primary" type="button" (click)="openAdd()"><app-icon name="plus" [size]="16" /> Add student</button>
+    }
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="loading">Loading students…</div>
+} @else if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else {
+  <div class="stack">
+    <div class="stats">
+      <div class="card stat">
+        <div class="stat-top">Total students</div>
+        <div class="stat-value">{{ studentRows().length.toLocaleString('en-US') }}</div>
+        <div class="stat-foot">Across all {{ courseNames().length }} courses</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top">Learning this month</div>
+        <div class="stat-value">{{ learningThisMonth().toLocaleString('en-US') }}</div>
+        <div class="stat-foot">{{ (studentRows().length ? (learningThisMonth() / studentRows().length) * 100 : 0) | number: '1.0-0' }}% of all students</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top">Pending approvals</div>
+        <div class="stat-value">{{ pending().length }}</div>
+        <div class="stat-foot">{{ pending().length ? 'Requires your attention' : 'Nothing waiting' }}</div>
+      </div>
+    </div>
+
+    <section class="card card-pad">
+      <nav class="tabs">
+        <button type="button" [class.active]="tab() === 'all'" (click)="setTab('all')">All students ({{ studentRows().length.toLocaleString('en-US') }})</button>
+        <button type="button" [class.active]="tab() === 'pending'" (click)="setTab('pending')">Pending enrollments ({{ pending().length }})</button>
+        <button type="button" [class.active]="tab() === 'completed'" (click)="setTab('completed')">Completed</button>
+      </nav>
+
+      <div class="toolbar">
+        <label class="search-box grow">
+          <app-icon name="search" [size]="16" />
+          <input class="input" placeholder="Search name or email…" aria-label="Search students" [ngModel]="query()" (ngModelChange)="query.set($event); page.set(1)" />
+        </label>
+        <select class="select narrow" aria-label="Course" [ngModel]="course()" (ngModelChange)="course.set($event); page.set(1)">
+          <option value="">All courses</option>
+          @for (c of courseNames(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        @if (tab() === 'all') {
+          <select class="select narrow" aria-label="Status" [ngModel]="status()" (ngModelChange)="status.set($event); page.set(1)">
+            <option value="">All statuses</option>
+            <option>Active</option>
+            <option>Pending</option>
+            <option>Completed</option>
+            <option>No courses</option>
+          </select>
+        }
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Student</th><th>Enrolled courses</th><th>Progress</th><th>Status</th><th>{{ tab() === 'all' ? 'Joined' : 'Enrolled' }}</th>
+              @if (tab() === 'pending') { <th></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of visible(); track r.key) {
+              <tr>
+                <td><div class="who"><strong>{{ r.name }}</strong><span>{{ r.email }}</span></div></td>
+                <td>
+                  @if (r.courses.length) {
+                    {{ r.courses[0] }}
+                    @if (r.courses.length > 1) {
+                      <span class="more" [title]="r.courses.join(', ')">+{{ r.courses.length - 1 }} more</span>
+                    }
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  <div class="prog">
+                    <span>{{ r.progress | number: '1.0-0' }}% complete</span>
+                    <div class="progress"><span [style.width.%]="r.progress"></span></div>
+                  </div>
+                </td>
+                <td><span class="badge" [class]="r.status === 'No courses' ? 'badge-grey' : statusBadge(r.status)">{{ r.status }}</span></td>
+                <td>{{ r.joined ? (r.joined | date: 'MMM d') : '—' }}</td>
+                @if (tab() === 'pending') {
+                  <td>
+                    <button class="btn btn-primary btn-sm" type="button" [disabled]="approving() === r.enrollmentId" (click)="approve(r)">
+                      <app-icon name="check" [size]="14" /> Approve
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty">No students match these filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span>Showing {{ range() }} of {{ rows().length.toLocaleString('en-US') }} {{ tab() === 'all' ? 'students' : 'enrollments' }}</span>
+        <div class="pager">
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)"><app-icon name="arrow-left" [size]="14" /> Previous</button>
+          @for (n of pageNumbers(); track n) {
+            @if (n <= 3 || n === pages() || (n >= page() - 1 && n <= page() + 1)) {
+              <button class="page" type="button" [class.active]="n === page()" (click)="page.set(n)">{{ n }}</button>
+            }
+          }
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">Next <app-icon name="arrow-right" [size]="14" /></button>
+        </div>
+      </div>
+    </section>
+
+    @if (pending().length && tab() !== 'pending') {
+      <section class="card card-pad waiting">
+        <div>
+          <h2>{{ pending().length }} {{ pending().length === 1 ? 'enrollment is' : 'enrollments are' }} waiting for approval</h2>
+          <p class="muted">Review payment details and approve students to unlock their courses.</p>
+        </div>
+        <button class="btn btn-primary" type="button" (click)="setTab('pending')"><app-icon name="arrow-right" [size]="15" /> Review enrollments</button>
+      </section>
+    }
+  </div>
+}
+
+@if (adding()) {
+  <div class="modal-backdrop" (click)="adding.set(false)">
+    <form class="modal" role="dialog" aria-modal="true" aria-label="Add student" (click)="$event.stopPropagation()" (ngSubmit)="addStudent()">
+      <div class="modal-head">
+        <h2>Add student</h2>
+        <button class="icon-btn" type="button" aria-label="Close" (click)="adding.set(false)"><app-icon name="x" /></button>
+      </div>
+      @if (addError(); as e) {
+        <div class="form-error">{{ e }}</div>
+      }
+      <div class="field">
+        <label for="s-name">Full name</label>
+        <input id="s-name" name="name" class="input" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+      </div>
+      <div class="field">
+        <label for="s-email">Email address</label>
+        <input id="s-email" name="email" type="email" class="input" [ngModel]="newEmail()" (ngModelChange)="newEmail.set($event)" />
+      </div>
+      <div class="field">
+        <label for="s-pass">Temporary password</label>
+        <input id="s-pass" name="password" type="password" class="input" autocomplete="new-password" [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" />
+        <span class="hint">Share it with the student; they can change it in Settings.</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" (click)="adding.set(false)">Cancel</button>
+        <button class="btn btn-primary" type="submit" [disabled]="addBusy()">{{ addBusy() ? 'Adding…' : 'Add student' }}</button>
+      </div>
+    </form>
+  </div>
+}

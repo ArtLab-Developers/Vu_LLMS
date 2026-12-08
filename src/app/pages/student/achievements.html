@@ -1,0 +1,75 @@
+<header class="page-head head">
+  <div>
+    <h1>{{ tab() === 'settings' ? 'Settings' : 'Your achievements' }}</h1>
+    <p>A little progress every day makes a big difference.</p>
+  </div>
+</header>
+
+<nav class="tabs plain sub-tabs">
+  <a routerLink="/student/certificates" [class.active]="tab() === 'certificates'">Certificates ({{ certificates().length }})</a>
+  <a routerLink="/student/settings" [class.active]="tab() === 'settings'">Account & preferences</a>
+</nav>
+
+@if (loading()) {
+  <div class="loading">Loading…</div>
+} @else if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else if (tab() === 'settings') {
+  <div class="settings">
+    <app-account-settings [memberSince]="memberSince()" />
+  </div>
+} @else {
+  <div class="layout">
+    <div class="stack">
+      @for (cert of certificates(); track cert.id) {
+        <section class="card card-pad">
+          <div class="card-head">
+            <h2>A skill worth celebrating.</h2>
+            <app-icon name="award" [size]="20" class="tone-text" />
+          </div>
+          <div class="certificate">
+            <app-icon name="award" [size]="34" [stroke]="1.5" class="tone-text" />
+            <p class="brand">Skill Tech Pro</p>
+            <p class="kind">Certificate of completion</p>
+            <p class="name">{{ auth.user()?.fullName }}</p>
+            <p class="small">has successfully completed</p>
+            <p class="course">{{ cert.enrollment.courseTitle }}</p>
+            <p class="small">{{ cert.subtitle }}</p>
+            <div class="cert-foot">
+              <span>Issued {{ cert.issued | date: 'MMMM d, y' }}</span>
+              <span>ID: {{ cert.id }}</span>
+            </div>
+          </div>
+          <div class="cert-actions">
+            <button class="btn btn-primary" type="button" (click)="download(cert)"><app-icon name="download" [size]="16" /> Download certificate</button>
+            <button class="btn btn-outline" type="button" (click)="share(cert)"><app-icon name="share" [size]="16" /> Share achievement</button>
+          </div>
+        </section>
+      } @empty {
+        <section class="card card-pad empty">
+          <app-icon name="award" [size]="30" class="tone-text" />
+          <h2 class="empty-title">Your first certificate is on its way.</h2>
+          <p>Complete every lesson in a course to earn a verified certificate.</p>
+        </section>
+      }
+
+      @if (nextUp(); as n) {
+        <section class="card card-pad">
+          <div class="card-head">
+            <h2>Your next achievement is getting closer.</h2>
+            <app-icon name="award" [size]="20" class="tone-text" />
+          </div>
+          <p class="muted text-sm">Complete {{ n.courseTitle }} to add another verified milestone to your journey.</p>
+          <div class="progress-row">
+            <span class="strong">{{ n.courseTitle }}</span>
+            <b>{{ n.progress | number: '1.0-0' }}%</b>
+          </div>
+          <div class="progress"><span [style.width.%]="n.progress"></span></div>
+          <a class="link text-sm keep" [routerLink]="['/student/learn', n.courseId]">Keep learning <app-icon name="arrow-right" [size]="14" /></a>
+        </section>
+      }
+    </div>
+
+    <app-account-settings [memberSince]="memberSince()" />
+  </div>
+}

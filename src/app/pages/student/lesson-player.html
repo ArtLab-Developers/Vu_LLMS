@@ -1,0 +1,152 @@
+@if (error(); as e) {
+  <div class="card card-pad empty">
+    <p>{{ e }}</p>
+    <a routerLink="/student/learning" class="btn btn-primary">Back to my learning</a>
+  </div>
+} @else if (!detail()) {
+  <div class="loading">Loading lesson…</div>
+} @else if (lesson(); as l) {
+  <header class="page-head head">
+    <div>
+      <h1>{{ l.title }}</h1>
+      <p>A little progress every day makes a big difference.</p>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a routerLink="/student/learning">My learning</a> <span>/</span>
+        <span>{{ detail()!.title }}</span> <span>/</span>
+        <span>Module {{ module()?.number }}</span>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="stack main">
+      <section class="player" [class]="'tone-' + (catalog()?.tone ?? 'blue')">
+        <div class="player-top">
+          <span class="eyebrow">{{ module()?.title }}</span>
+          <span class="count">Lesson {{ index() + 1 }} / {{ ordered().length }}</span>
+        </div>
+        <h2>{{ catalog()?.headline ?? detail()!.title }}</h2>
+        <p class="tagline">{{ catalog()?.intro ?? detail()!.description }}</p>
+
+        <div class="stage">
+          @if (video(); as src) {
+            <iframe [src]="src" [title]="l.title" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          } @else if (catalog()?.image; as img) {
+            <img [src]="img" [alt]="detail()!.title + ' artwork'" />
+          }
+        </div>
+
+        <div class="player-foot">
+          <span><app-icon name="clock" [size]="15" /> {{ l.durationMinutes }} min lesson</span>
+          <span>Module {{ module()?.number }} · {{ (module()?.lessons?.indexOf(l) ?? 0) + 1 }} of {{ module()?.lessons?.length }}</span>
+          @if (l.isCompleted) {
+            <span class="done"><app-icon name="check-circle" [size]="15" /> Completed</span>
+          }
+        </div>
+      </section>
+
+      <section class="card card-pad">
+        <nav class="tabs">
+          <button type="button" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+          <button type="button" [class.active]="tab() === 'resources'" (click)="tab.set('resources')">Resources (1)</button>
+          <button type="button" [class.active]="tab() === 'notes'" (click)="tab.set('notes')">My notes</button>
+        </nav>
+
+        <div class="tab-body">
+          @switch (tab()) {
+            @case ('overview') {
+              <h3>About this lesson</h3>
+              @for (p of paragraphs(); track $index) {
+                <p class="muted">{{ p }}</p>
+              }
+              @if (objectives().length) {
+                <ul class="check-list objectives">
+                  @for (o of objectives(); track o) {
+                    <li><app-icon name="check" [size]="14" [stroke]="2.25" /> {{ o }}</li>
+                  }
+                </ul>
+              }
+            }
+            @case ('resources') {
+              <div class="resource">
+                <span class="icon-tile"><app-icon name="file" [size]="20" /></span>
+                <div>
+                  <strong>Lesson notes & exercise brief</strong>
+                  <span class="muted text-xs">Plain text · includes your notes</span>
+                </div>
+                <button class="btn btn-outline btn-sm" type="button" (click)="downloadResources()">Download <app-icon name="download" [size]="14" /></button>
+              </div>
+            }
+            @case ('notes') {
+              <label class="label" for="notes">Notes are saved on this device as you type.</label>
+              <textarea id="notes" class="textarea" placeholder="Capture ideas, questions and code snippets…"
+                [ngModel]="notes()" (ngModelChange)="saveNotes($event)"></textarea>
+            }
+          }
+        </div>
+
+        <div class="nav-row">
+          <button class="btn btn-outline" type="button" [disabled]="index() === 0" (click)="previous()">
+            <app-icon name="arrow-left" [size]="15" /> Previous lesson
+          </button>
+          <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="completeAndContinue()">
+            @if (l.isCompleted) {
+              {{ index() === ordered().length - 1 ? 'View certificate' : 'Next lesson' }} <app-icon name="arrow-right" [size]="15" />
+            } @else {
+              {{ busy() ? 'Saving…' : 'Mark complete & continue' }} <app-icon name="check" [size]="15" />
+            }
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="stack side">
+      <section class="card card-pad curriculum">
+        <h2>Course curriculum</h2>
+        <p class="muted text-xs">{{ completedCount() }} of {{ ordered().length }} lessons completed · {{ percent() }}%</p>
+        <div class="progress"><span [style.width.%]="percent()"></span></div>
+
+        <ul class="modules">
+          @for (m of modules(); track m.number) {
+            <li>
+              <button type="button" class="module" [class.current]="m.number === module()?.number"
+                (click)="expanded.set(expanded() === m.number ? null : m.number)" [attr.aria-expanded]="expanded() === m.number">
+                @if (moduleDone(m.number)) {
+                  <app-icon name="check" [size]="15" class="ok" [stroke]="2.25" />
+                }
+                <span>{{ m.number.toString().padStart(2, '0') }} · {{ m.title }}</span>
+                <app-icon [name]="expanded() === m.number ? 'chevron-up' : 'chevron-down'" [size]="15" />
+              </button>
+              @if (expanded() === m.number) {
+                <ul class="lessons">
+                  @for (item of m.lessons; track item.id) {
+                    <li>
+                      <button type="button" class="lesson" [class.active]="item.id === l.id" [class.locked]="isLocked(item)"
+                        [disabled]="isLocked(item)" (click)="go(item)">
+                        @if (isLocked(item)) {
+                          <app-icon name="lock" [size]="14" />
+                        } @else if (item.isCompleted && item.id !== l.id) {
+                          <app-icon name="check" [size]="14" class="ok" />
+                        } @else {
+                          <app-icon name="play" [size]="13" />
+                        }
+                        <span><b>{{ item.title }}</b><small>{{ item.durationMinutes }} min</small></span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+
+        <div class="resources">
+          <app-icon name="file" [size]="20" />
+          <strong>Lesson resources</strong>
+          <p>Lesson notes, objectives and your own notes in one file.</p>
+          <button class="btn btn-outline btn-sm" type="button" (click)="downloadResources()">Download files <app-icon name="download" [size]="14" /></button>
+        </div>
+      </section>
+    </aside>
+  </div>
+}

@@ -1,0 +1,111 @@
+<header class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p>Here’s what’s happening at Skill Tech Pro.</p>
+  </div>
+</header>
+
+@if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else if (!data()) {
+  <div class="loading">Loading overview…</div>
+} @else {
+  <div class="stack">
+    <div class="stats">
+      @for (s of stats(); track s.label) {
+        <div class="card stat">
+          <div class="stat-top">{{ s.label }} <span class="stat-icon"><app-icon [name]="s.icon" [size]="16" /></span></div>
+          <div class="stat-value">{{ s.value }}</div>
+          <div class="stat-foot">
+            <span [class]="s.change >= 0 ? 'up' : 'down'">
+              <app-icon [name]="s.change >= 0 ? 'arrow-up-right' : 'arrow-down'" [size]="12" />
+              {{ s.change >= 0 ? '+' : '' }}{{ s.change | number: '1.0-1' }}{{ s.unit }}
+            </span>
+            vs. last month
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="row">
+      <section class="card card-pad">
+        <div class="card-head">
+          <h2>Enrollment overview</h2>
+          <span class="link text-xs">Last 6 months</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot a"></i> New enrollments</span>
+          <span><i class="dot b"></i> Completions</span>
+        </div>
+        @if (chart(); as c) {
+          <svg class="chart" [attr.viewBox]="'0 -6 ' + W + ' ' + (H + 12)" preserveAspectRatio="none" role="img"
+            aria-label="New enrollments and completions over the last six months">
+            @for (g of c.grid; track $index) {
+              <line x1="0" [attr.x2]="W" [attr.y1]="g" [attr.y2]="g" class="grid" />
+            }
+            <path [attr.d]="c.enrollArea" class="area" />
+            <path [attr.d]="c.enrollLine" class="line a" vector-effect="non-scaling-stroke" />
+            <path [attr.d]="c.completeLine" class="line b" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="x-labels">
+            @for (d of c.dots; track d.label) {
+              <span [title]="d.value + ' new enrollments'">{{ d.label }}</span>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="card card-pad">
+        <div class="card-head">
+          <h2>Popular courses</h2>
+          <a routerLink="/admin/courses" class="link text-xs">View all</a>
+        </div>
+        <ul class="popular">
+          @for (p of data()!.popularCourses; track p.courseId; let i = $index) {
+            <li>
+              <div class="pop-row"><strong>{{ p.title }}</strong><span>{{ p.students }}</span></div>
+              <div class="progress thin" [class.soft]="i > 0"><span [style.width.%]="(p.students / popularMax()) * 100"></span></div>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="card card-pad">
+      <div class="card-head">
+        <h2>Recent enrollments</h2>
+        <a routerLink="/admin/enrollments" class="link text-xs">View all</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Student</th><th>Course</th><th>Duration</th><th>Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (e of data()!.recentEnrollments; track e.id) {
+              <tr>
+                <td><div class="who"><strong>{{ e.studentName }}</strong><span>{{ e.studentEmail }}</span></div></td>
+                <td>{{ e.courseTitle }}</td>
+                <td>{{ planLabel(e.planMonths) }}</td>
+                <td class="num">{{ money(e.amountPaid) }}</td>
+                <td><span class="badge" [class]="statusBadge(e.status)">{{ e.status }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty">No enrollments yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (data()!.pendingEnrollments > 0) {
+      <a class="notice warn" routerLink="/admin/enrollments">
+        <app-icon name="clock" [size]="16" />
+        {{ data()!.pendingEnrollments }} {{ data()!.pendingEnrollments === 1 ? 'enrollment is' : 'enrollments are' }} waiting for approval.
+        <span class="push">Review <app-icon name="arrow-right" [size]="14" /></span>
+      </a>
+    } @else {
+      <div class="notice"><app-icon name="check" [size]="16" /> All systems operational. Your platform is running smoothly.</div>
+    }
+  </div>
+}

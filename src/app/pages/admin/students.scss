@@ -1,0 +1,66 @@
+.tabs {
+  margin: -8px 0 20px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.grow {
+  flex: 1;
+
+  .input {
+    border-color: transparent;
+    background: var(--bg);
+  }
+}
+
+.narrow {
+  width: 170px;
+  font-weight: 600;
+}
+
+.more {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.prog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+  font-size: 11px;
+
+  .progress {
+    height: 5px;
+    max-width: 120px;
+  }
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h2 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .narrow {
+    width: 100%;
+  }
+}

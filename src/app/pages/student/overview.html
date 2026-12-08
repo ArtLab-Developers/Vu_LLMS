@@ -1,0 +1,141 @@
+<header class="page-head">
+  <div>
+    <h1>Welcome back, {{ name() }} 👋</h1>
+    <p>A little progress every day makes a big difference.</p>
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="loading">Loading your learning…</div>
+} @else if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else {
+  <div class="stack">
+    <section class="dark-banner hero">
+      <div>
+        <span class="eyebrow light">Your next chapter starts here</span>
+        @if (resume(); as r) {
+          <h2>You’re making great progress.</h2>
+          <p>Pick up where you left off and get one step closer to your goals.</p>
+        } @else if (courses().length) {
+          <h2>Every course complete. Brilliant work.</h2>
+          <p>Ready for your next skill? Explore what to learn next.</p>
+        } @else {
+          <h2>Let’s start your first course.</h2>
+          <p>Choose a skill and a pace that fits your life.</p>
+        }
+      </div>
+      @if (resume(); as r) {
+        <a class="btn btn-primary" [routerLink]="['/student/learn', r.course.id]">Continue learning <app-icon name="arrow-right" [size]="16" /></a>
+      } @else {
+        <a class="btn btn-primary" routerLink="/courses">Explore courses <app-icon name="arrow-right" [size]="16" /></a>
+      }
+    </section>
+
+    <div class="stats three">
+      <div class="card stat">
+        <div class="stat-top">Enrolled courses <app-icon name="book" [size]="18" class="tone-text" /></div>
+        <div class="stat-value">{{ courses().length }}</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top">Learning hours <app-icon name="clock" [size]="18" class="tone-text" /></div>
+        <div class="stat-value">{{ overview()?.learningHours | number: '1.0-1' }}</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top">Certificates <app-icon name="award" [size]="18" class="tone-text" /></div>
+        <div class="stat-value">{{ overview()?.certificates }}</div>
+      </div>
+    </div>
+
+    <div class="split">
+      <section class="card card-pad">
+        <div class="card-head">
+          <h2>Continue learning</h2>
+          <a routerLink="/student/learning" class="link text-sm">View all</a>
+        </div>
+
+        @for (c of inProgress(); track c.course.id) {
+          <article class="resume-item" [class]="c.tone">
+            <div class="resume-top">
+              <span class="tone-tile"><app-icon [name]="c.icon" [size]="24" /></span>
+              <div>
+                <span class="eyebrow tone-text small">{{ c.label }}</span>
+                <h3>{{ c.course.title }}</h3>
+                @if (c.nextModule; as m) {
+                  <p class="muted text-sm">Module {{ m.number }} · {{ m.title }}</p>
+                }
+              </div>
+            </div>
+            <div class="progress-row">
+              <span>{{ c.completed }} of {{ c.total }} lessons</span>
+              <b>{{ percent(c) }}%</b>
+            </div>
+            <div class="progress"><span [style.width.%]="percent(c)"></span></div>
+            @if (c.next; as n) {
+              <p class="next"><app-icon name="clock" [size]="14" /> Next: {{ n.title }}</p>
+            }
+            <a class="btn btn-primary btn-sm" [routerLink]="['/student/learn', c.course.id]">Resume learning <app-icon name="play" [size]="13" /></a>
+          </article>
+        } @empty {
+          <div class="empty">
+            No courses in progress.
+            <a routerLink="/courses" class="link">Browse courses</a>
+          </div>
+        }
+      </section>
+
+      <div class="stack side">
+        <section class="card card-pad">
+          <div class="card-head"><h2>Your learning activity</h2></div>
+          <p class="hours"><b>{{ weekHours() | number: '1.0-1' }}</b> hours in the last 7 days</p>
+          <div class="bars" role="img" [attr.aria-label]="'Minutes learned per day: ' + week().map(d => d.minutes).join(', ')">
+            @for (d of week(); track $index) {
+              <div class="bar-col">
+                <span class="bar" [class.peak]="d.isPeak" [style.height.%]="d.height" [title]="d.minutes + ' min'"></span>
+                <small [class.today]="d.isToday">{{ d.label }}</small>
+              </div>
+            }
+          </div>
+          <div class="goal">
+            <div class="progress-row">
+              <span class="strong">Weekly goal</span>
+              <b>{{ weekHours() | number: '1.0-1' }} / {{ goal }} hrs</b>
+            </div>
+            <div class="progress"><span [style.width.%]="goalPercent()"></span></div>
+            <p class="muted text-xs">
+              @if (weekHours() >= goal) {
+                Goal reached. Fantastic consistency!
+              } @else {
+                You’re {{ goal - weekHours() | number: '1.0-1' }} hours away. Keep it up!
+              }
+            </p>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="card-head">
+            <h2>Coming up next</h2>
+            <a routerLink="/student/learning" class="link text-sm">View all</a>
+          </div>
+          @for (a of upcoming(); track a.id) {
+            <div class="due">
+              <span class="date-tile">
+                <small>{{ a.dueDate | date: 'MMM' }}</small>
+                <b>{{ a.dueDate | date: 'd' }}</b>
+              </span>
+              <div>
+                <strong>{{ a.title }}</strong>
+                <span>{{ a.courseTitle }}</span>
+                <small>Assignment · {{ a.dueDate | date: 'h:mm a' }}</small>
+              </div>
+            </div>
+          } @empty {
+            <p class="muted text-sm">Nothing due. You’re all caught up.</p>
+          }
+        </section>
+      </div>
+    </div>
+
+    <div class="notice"><app-icon name="check" [size]="16" /> Consistency beats intensity. Set aside 20 minutes every day for your next big skill.</div>
+  </div>
+}

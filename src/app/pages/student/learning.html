@@ -1,0 +1,127 @@
+<header class="page-head">
+  <div>
+    <h1>My learning</h1>
+    <p>A little progress every day makes a big difference.</p>
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="loading">Loading your courses…</div>
+} @else if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else {
+  <div class="stack">
+    <div class="card tab-card">
+      <nav class="tabs plain">
+        <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">All courses ({{ counts().all }})</button>
+        <button type="button" [class.active]="filter() === 'progress'" (click)="filter.set('progress')">In progress ({{ counts().progress }})</button>
+        <button type="button" [class.active]="filter() === 'completed'" (click)="filter.set('completed')">Completed ({{ counts().completed }})</button>
+      </nav>
+      @if (q()) {
+        <span class="badge badge-grey">Search: “{{ q() }}” <a routerLink="/student/learning" aria-label="Clear search"><app-icon name="x" [size]="12" /></a></span>
+      }
+    </div>
+
+    <div class="grid">
+      @for (c of visible(); track c.course.id) {
+        <article class="card course" [class]="c.tone">
+          <div class="banner">
+            <span class="label"><app-icon [name]="c.icon" [size]="26" [stroke]="1.5" /> {{ c.label }}</span>
+            <strong>{{ c.banner }}</strong>
+          </div>
+          @if (isDone(c)) {
+            <span class="badge badge-green">Completed</span>
+          } @else {
+            <span class="badge">In progress</span>
+          }
+          <h3>{{ c.course.title }}</h3>
+          <p class="muted text-xs">{{ pathLabel(c) }}</p>
+          <div class="progress-row">
+            <span>{{ c.completed }} of {{ c.total }} lessons</span>
+            <b [class.green]="isDone(c)">{{ percent(c) }}%</b>
+          </div>
+          <div class="progress" [class.green]="isDone(c)"><span [style.width.%]="percent(c)"></span></div>
+          @if (isDone(c)) {
+            <p class="next">Completed · Certificate ready</p>
+            <a class="btn btn-outline btn-sm" routerLink="/student/certificates">View certificate <app-icon name="award" [size]="15" /></a>
+          } @else {
+            <p class="next">Next: {{ c.next?.title }}</p>
+            <a class="btn btn-primary btn-sm" [routerLink]="['/student/learn', c.course.id]">Resume course <app-icon name="play" [size]="13" /></a>
+          }
+        </article>
+      } @empty {
+        <div class="card empty full">
+          @if (courses().length) {
+            No courses match this view.
+          } @else {
+            You haven’t enrolled in a course yet. <a routerLink="/courses" class="link">Explore courses</a>
+          }
+        </div>
+      }
+    </div>
+
+    <section class="card card-pad">
+      <div class="card-head">
+        <h2>Upcoming assignments</h2>
+      </div>
+      @for (a of assignments(); track a.id) {
+        <div class="assignment">
+          <div>
+            <strong>{{ a.title }}</strong>
+            <span>{{ a.courseTitle }} · Due {{ a.dueDate | date: 'MMMM d, y' }}</span>
+          </div>
+          <span class="badge" [class]="statusOf(a).css">{{ statusOf(a).label }}</span>
+          <button class="btn btn-outline btn-sm" type="button" (click)="open(a)">View assignment <app-icon name="arrow-right" [size]="14" /></button>
+        </div>
+      } @empty {
+        <p class="muted text-sm">No assignments yet.</p>
+      }
+    </section>
+
+    @if (suggestions().length) {
+      <section class="dark-banner">
+        <div>
+          <h2 class="banner-title">There’s always a new skill to unlock.</h2>
+          <p class="text-sm">Explore {{ suggestions().slice(0, 2).join(' and ') }} to keep your momentum going.</p>
+        </div>
+        <a class="btn btn-primary" routerLink="/courses">Explore courses <app-icon name="arrow-right" [size]="16" /></a>
+      </section>
+    }
+  </div>
+}
+
+@if (openAssignment(); as a) {
+  <div class="modal-backdrop" (click)="openAssignment.set(null)">
+    <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="a.title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">{{ a.courseTitle }}</span>
+          <h2>{{ a.title }}</h2>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Close" (click)="openAssignment.set(null)"><app-icon name="x" /></button>
+      </div>
+      <p class="muted">{{ a.description }}</p>
+      <p class="due-line"><app-icon name="calendar" [size]="15" /> Due {{ a.dueDate | date: 'EEEE, MMMM d · h:mm a' }}</p>
+
+      @if (a.hasSubmitted) {
+        <div class="form-success">You’ve submitted this assignment. {{ a.score !== null ? 'Score: ' + a.score : 'Your instructor will grade it soon.' }}</div>
+        <div class="modal-actions"><button class="btn btn-outline" type="button" (click)="openAssignment.set(null)">Close</button></div>
+      } @else {
+        <div class="field">
+          <label for="answer">Your submission</label>
+          <textarea id="answer" class="textarea" placeholder="Describe your work and paste a link (GitHub, Figma, live site…)"
+            [ngModel]="answer()" (ngModelChange)="answer.set($event)"></textarea>
+        </div>
+        @if (submitError(); as e) {
+          <div class="form-error">{{ e }}</div>
+        }
+        <div class="modal-actions">
+          <button class="btn btn-outline" type="button" (click)="openAssignment.set(null)">Cancel</button>
+          <button class="btn btn-primary" type="button" [disabled]="submitting()" (click)="submit()">
+            {{ submitting() ? 'Submitting…' : 'Submit assignment' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,201 @@
+<header class="page-head">
+  <div>
+    <h1>Course management</h1>
+    <p>Here’s what’s happening at Skill Tech Pro.</p>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="button" (click)="create()"><app-icon name="plus" [size]="16" /> Create course</button>
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="loading">Loading courses…</div>
+} @else if (error(); as e) {
+  <div class="form-error">{{ e }}</div>
+} @else {
+  <div class="stack">
+    <div class="stats">
+      @for (s of stats(); track s.label) {
+        <div class="card stat">
+          <div class="stat-top">{{ s.label }}</div>
+          <div class="stat-value">{{ s.value.toLocaleString('en-US') }}</div>
+        </div>
+      }
+    </div>
+
+    <section class="card card-pad">
+      <div class="toolbar">
+        <label class="search-box grow">
+          <app-icon name="search" [size]="16" />
+          <input class="input" placeholder="Search courses by title…" aria-label="Search courses" [ngModel]="query()" (ngModelChange)="setQuery($event)" />
+        </label>
+        <select class="select narrow" aria-label="Status" [ngModel]="status()" (ngModelChange)="status.set($event); page.set(1)">
+          <option value="">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Course name</th><th>Students</th><th>Lessons</th><th>Status</th><th>Created</th><th><span class="sr">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (c of visible(); track c.id) {
+              <tr>
+                <td>
+                  <div class="course-cell" [class]="'tone-' + c.tone">
+                    <span class="tone-tile"><app-icon [name]="c.icon" [size]="22" /></span>
+                    <div class="who"><strong>{{ c.title }}</strong><span>{{ c.description }}</span></div>
+                  </div>
+                </td>
+                <td>{{ c.enrollmentCount }}</td>
+                <td>{{ c.lessonCount }}</td>
+                <td><span class="badge" [class]="c.isPublished ? 'badge-green' : 'badge-grey'">{{ c.isPublished ? 'Published' : 'Draft' }}</span></td>
+                <td>{{ c.createdAt | date: 'MMM d, y' }}</td>
+                <td><button class="icon-btn" type="button" [attr.aria-label]="'Edit ' + c.title" [disabled]="loadingDraft()" (click)="edit(c)"><app-icon name="pencil" [size]="16" /></button></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty">No courses match your search.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span>Showing {{ visible().length }} of {{ filtered().length }} courses</span>
+        <div class="pager">
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Previous</button>
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-pad">
+      <h2 class="guide-title">A great course starts with a clear plan</h2>
+      <p class="muted">Add learning outcomes, organize lessons into modules, and preview your course before publishing.</p>
+      <button class="btn btn-outline btn-sm guide-btn" type="button" (click)="showGuide.set(!showGuide())">
+        <app-icon [name]="showGuide() ? 'chevron-up' : 'arrow-right'" [size]="14" /> {{ showGuide() ? 'Hide' : 'View' }} course guidelines
+      </button>
+      @if (showGuide()) {
+        <ol class="guide">
+          <li><strong>Start with outcomes.</strong> Write 3–4 things a learner can do after the course.</li>
+          <li><strong>Plan four modules.</strong> Each module builds on the last and ends with practice.</li>
+          <li><strong>Keep lessons short.</strong> Aim for 10–25 minutes with one clear objective.</li>
+          <li><strong>Finish with a project.</strong> A portfolio piece makes the learning visible.</li>
+          <li><strong>Publish when ready.</strong> Draft courses stay hidden from students until published.</li>
+        </ol>
+      }
+    </section>
+  </div>
+}
+
+@if (draft(); as d) {
+  <div class="modal-backdrop" (click)="draft.set(null)">
+    <form class="modal wide" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" (ngSubmit)="save()">
+      <div class="modal-head">
+        <h2>{{ d.id === null ? 'Create course' : 'Edit course' }}</h2>
+        <button class="icon-btn" type="button" aria-label="Close" (click)="draft.set(null)"><app-icon name="x" /></button>
+      </div>
+      @if (formError(); as e) {
+        <div class="form-error">{{ e }}</div>
+      }
+
+      <h3 class="group">Basics</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="c-title">Course title</label>
+          <input id="c-title" name="title" class="input" [ngModel]="d.title" (ngModelChange)="patch({ title: $event })" />
+        </div>
+        <div class="field">
+          <label for="c-cat">Category</label>
+          <input id="c-cat" name="category" class="input" list="cats" [ngModel]="d.category" (ngModelChange)="patch({ category: $event })" />
+          <datalist id="cats">
+            @for (c of categories(); track c) {
+              <option [value]="c"></option>
+            }
+          </datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-desc">Short description</label>
+        <input id="c-desc" name="description" class="input" maxlength="500" [ngModel]="d.description" (ngModelChange)="patch({ description: $event })" />
+        <span class="hint">Shown on course cards.</span>
+      </div>
+      <div class="field">
+        <label for="c-slug">Web address</label>
+        <input id="c-slug" name="slug" class="input" placeholder="Created from the title" [ngModel]="d.slug" (ngModelChange)="patch({ slug: $event })" />
+        <span class="hint">/courses/{{ d.slug || 'course-title' }}</span>
+      </div>
+
+      <h3 class="group">Course page</h3>
+      <div class="field">
+        <label for="c-head">Headline</label>
+        <input id="c-head" name="headline" class="input" maxlength="200" [ngModel]="d.headline" (ngModelChange)="patch({ headline: $event })" />
+      </div>
+      <div class="field">
+        <label for="c-intro">Introduction</label>
+        <textarea id="c-intro" name="intro" class="textarea" rows="2" maxlength="600" [ngModel]="d.intro" (ngModelChange)="patch({ intro: $event })"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="c-out">What you’ll learn</label>
+          <textarea id="c-out" name="outcomes" class="textarea" rows="5" [ngModel]="d.outcomes" (ngModelChange)="patch({ outcomes: $event })"></textarea>
+          <span class="hint">One per line.</span>
+        </div>
+        <div class="field">
+          <label for="c-mod">Module titles</label>
+          <textarea id="c-mod" name="modules" class="textarea" rows="5" [ngModel]="d.modules" (ngModelChange)="patch({ modules: $event })"></textarea>
+          <span class="hint">One per line, in order. Lessons with sort order 1xx belong to module 1, 2xx to module 2, …</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-note">Curriculum note</label>
+        <input id="c-note" name="journeyNote" class="input" maxlength="200" [ngModel]="d.journeyNote" (ngModelChange)="patch({ journeyNote: $event })" />
+      </div>
+
+      <h3 class="group">Look</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="c-img">Artwork image</label>
+          <input id="c-img" name="imageUrl" class="input" placeholder="images/course-name.jpg or https://…" [ngModel]="d.imageUrl" (ngModelChange)="patch({ imageUrl: $event })" />
+        </div>
+        <div class="field">
+          <label for="c-icon">Icon</label>
+          <select id="c-icon" name="icon" class="select" [ngModel]="d.icon" (ngModelChange)="patch({ icon: $event })">
+            <option value="book">Book</option>
+            <option value="code">Code</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-banner">Card banner text</label>
+          <input id="c-banner" name="banner" class="input" maxlength="120" [ngModel]="d.banner" (ngModelChange)="patch({ banner: $event })" />
+        </div>
+        <div class="field">
+          <label for="c-blabel">Card banner label</label>
+          <input id="c-blabel" name="bannerLabel" class="input" maxlength="60" [ngModel]="d.bannerLabel" (ngModelChange)="patch({ bannerLabel: $event })" />
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Colour</span>
+        <div class="tones" role="radiogroup" aria-label="Colour">
+          @for (t of tones; track t) {
+            <button type="button" role="radio" [class]="'tone-' + t" [class.on]="d.tone === t" [attr.aria-checked]="d.tone === t"
+              [attr.aria-label]="t" (click)="patch({ tone: t })"><span class="tone-tile"><app-icon [name]="d.icon" [size]="18" /></span></button>
+          }
+        </div>
+      </div>
+
+      <div class="publish">
+        <div><strong>Published</strong><span>Visible to students and open for enrollment.</span></div>
+        <button type="button" class="switch" role="switch" aria-label="Published" [class.on]="d.isPublished" [attr.aria-checked]="d.isPublished"
+          (click)="patch({ isPublished: !d.isPublished })"></button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" (click)="draft.set(null)">Cancel</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save course' }}</button>
+      </div>
+    </form>
+  </div>
+}

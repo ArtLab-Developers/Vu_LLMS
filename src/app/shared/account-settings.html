@@ -1,0 +1,87 @@
+<section class="card card-pad account">
+  <h2>Account & preferences</h2>
+  <p class="muted text-xs">Keep your {{ preferences() ? 'learning ' : '' }}profile up to date.</p>
+  <hr class="divider" />
+
+  <div class="who">
+    <span class="icon-tile"><app-icon name="user" [size]="22" /></span>
+    <div>
+      <strong>{{ auth.user()?.fullName }}</strong>
+      <span>
+        {{ auth.user()?.role }}
+        @if (memberSince(); as since) {
+          · Member since {{ since | date: 'MMMM y' }}
+        }
+      </span>
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="form-error">{{ e }}</div>
+  }
+
+  <div class="field">
+    <label for="acc-name">Full name</label>
+    <input id="acc-name" class="input" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" autocomplete="name" />
+  </div>
+  <div class="field">
+    <label for="acc-email">Email address</label>
+    <input id="acc-email" type="email" class="input" [ngModel]="email()" (ngModelChange)="email.set($event)" autocomplete="email" />
+  </div>
+  <div class="field">
+    <label for="acc-zone">Time zone</label>
+    <select id="acc-zone" class="select" [ngModel]="prefs().timeZone" (ngModelChange)="setPref('timeZone', $event)">
+      @for (z of zones; track z) {
+        <option [value]="z">{{ zoneLabel(z) }}</option>
+      }
+    </select>
+  </div>
+
+  @if (preferences()) {
+    <hr class="divider" />
+    <h3>Learning preferences</h3>
+    <div class="pref">
+      <div><strong>Course reminders</strong><span>Stay on track with weekly nudges.</span></div>
+      <button type="button" class="switch" role="switch" [class.on]="prefs().courseReminders" [attr.aria-checked]="prefs().courseReminders"
+        aria-label="Course reminders" (click)="setPref('courseReminders', !prefs().courseReminders)"></button>
+    </div>
+    <div class="pref">
+      <div><strong>Product updates</strong><span>News about new courses and features.</span></div>
+      <button type="button" class="switch" role="switch" [class.on]="prefs().productUpdates" [attr.aria-checked]="prefs().productUpdates"
+        aria-label="Product updates" (click)="setPref('productUpdates', !prefs().productUpdates)"></button>
+    </div>
+    <div class="pref">
+      <div><strong>Weekly goal</strong><span>Hours of learning you aim for each week.</span></div>
+      <input type="number" min="1" max="40" class="input goal" aria-label="Weekly goal in hours"
+        [ngModel]="prefs().weeklyGoalHours" (ngModelChange)="setPref('weeklyGoalHours', +$event || 1)" />
+    </div>
+  }
+
+  <hr class="divider" />
+  <div class="actions">
+    <button class="btn btn-primary" type="button" [disabled]="saving()" (click)="save()">
+      <app-icon name="check" [size]="15" /> {{ saving() ? 'Saving…' : 'Save changes' }}
+    </button>
+    <button class="btn btn-outline" type="button" (click)="showPassword.set(!showPassword())">Change password</button>
+  </div>
+
+  @if (showPassword()) {
+    <form class="password" (ngSubmit)="changePassword()">
+      @if (pwError(); as e) {
+        <div class="form-error">{{ e }}</div>
+      }
+      <div class="field">
+        <label for="pw-current">Current password</label>
+        <input id="pw-current" name="current" type="password" class="input" autocomplete="current-password"
+          [ngModel]="current()" (ngModelChange)="current.set($event)" />
+      </div>
+      <div class="field">
+        <label for="pw-new">New password</label>
+        <input id="pw-new" name="next" type="password" class="input" autocomplete="new-password"
+          [ngModel]="next()" (ngModelChange)="next.set($event)" />
+        <span class="hint">Use at least 8 characters, including a number.</span>
+      </div>
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="pwBusy()">{{ pwBusy() ? 'Updating…' : 'Update password' }}</button>
+    </form>
+  }
+</section>

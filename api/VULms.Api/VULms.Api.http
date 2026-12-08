@@ -1,0 +1,6 @@
+@VULms.Api_HostAddress = http://localhost:5287
+
+GET {{VULms.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,127 @@
+@if (course(); as c) {
+  <div class="container checkout">
+    <header class="head">
+      <span class="eyebrow">Enrollment</span>
+      <h1>You’re one step closer.</h1>
+      <p class="muted">Confirm your plan and start building your next skill.</p>
+      <ol class="steps">
+        <li class="done"><app-icon name="check" [size]="13" /> Account created</li>
+        <li class="current"><span>2</span> Confirm and pay</li>
+        <li><span>3</span> Start learning</li>
+      </ol>
+    </header>
+
+    <div class="grid">
+      @if (apiCourse()?.isEnrolled) {
+        <div class="card card-pad already">
+          <span class="icon-tile"><app-icon name="check-circle" [size]="22" /></span>
+          <div>
+            <h2>You’re already enrolled in {{ c.title }}.</h2>
+            <p class="muted">Pick up where you left off in your Student Panel.</p>
+          </div>
+          <a class="btn btn-primary" [routerLink]="['/student/learn', apiCourse()!.id]">Go to my learning <app-icon name="arrow-right" [size]="16" /></a>
+        </div>
+      } @else {
+        <form class="card form" (ngSubmit)="confirm()" novalidate>
+          <section>
+            <h2>1. Your details</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fullName">Full name</label>
+                <input id="fullName" class="input" [value]="auth.user()?.fullName ?? ''" readonly />
+              </div>
+              <div class="field">
+                <label for="emailAddr">Email address</label>
+                <input id="emailAddr" class="input" [value]="auth.user()?.email ?? ''" readonly />
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2>2. Learning duration</h2>
+            <div class="plans" role="radiogroup" aria-label="Learning duration">
+              @for (p of plans(); track p.months) {
+                <button type="button" role="radio" class="plan" [class.selected]="selected() === p.months"
+                  [attr.aria-checked]="selected() === p.months" (click)="selected.set(p.months)">
+                  <strong><span class="radio"></span> {{ p.label }}</strong>
+                  <small>{{ money(p.price) }} / one-time</small>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section>
+            <h2>3. Payment details</h2>
+            <div class="method">
+              <span><span class="radio on"></span> Credit or debit card</span>
+              <b>VISA / MC</b>
+            </div>
+
+            <div class="field">
+              <label for="cardName">Name on card</label>
+              <input id="cardName" name="cardName" class="input" placeholder="Name as shown on your card" autocomplete="cc-name"
+                [ngModel]="cardName()" (ngModelChange)="cardName.set($event)" />
+              @if (touched() && cardErrors()['name']) { <span class="error">{{ cardErrors()['name'] }}</span> }
+            </div>
+            <div class="field">
+              <label for="cardNumber">Card number</label>
+              <input id="cardNumber" name="cardNumber" class="input" placeholder="1234  1234  1234  1234" inputmode="numeric"
+                autocomplete="cc-number" [ngModel]="cardNumber()" (ngModelChange)="formatCard($event)" />
+              @if (touched() && cardErrors()['number']) { <span class="error">{{ cardErrors()['number'] }}</span> }
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="expiry">Expiry date</label>
+                <input id="expiry" name="expiry" class="input" placeholder="MM / YY" inputmode="numeric" autocomplete="cc-exp"
+                  [ngModel]="expiry()" (ngModelChange)="formatExpiry($event)" />
+                @if (touched() && cardErrors()['expiry']) { <span class="error">{{ cardErrors()['expiry'] }}</span> }
+              </div>
+              <div class="field">
+                <label for="cvc">Security code</label>
+                <input id="cvc" name="cvc" class="input" placeholder="CVC" inputmode="numeric" maxlength="4" autocomplete="cc-csc"
+                  [ngModel]="cvc()" (ngModelChange)="cvc.set($event)" />
+                @if (touched() && cardErrors()['cvc']) { <span class="error">{{ cardErrors()['cvc'] }}</span> }
+              </div>
+            </div>
+
+            <label class="check agree">
+              <input type="checkbox" name="agree" [ngModel]="agree()" (ngModelChange)="agree.set($event)" />
+              <span>I agree to the enrollment <a routerLink="/terms">Terms of service</a>.</span>
+            </label>
+
+            @if (error(); as e) {
+              <div class="form-error" role="alert">{{ e }}</div>
+            }
+
+            <button class="btn btn-primary btn-lg btn-block" type="submit" [disabled]="busy() || loading() || !apiCourse()">
+              {{ busy() ? 'Confirming…' : 'Confirm enrollment · ' + money(chosen().price) }}
+              <app-icon name="arrow-right" [size]="16" />
+            </button>
+            <p class="secure"><app-icon name="shield" [size]="13" /> Secure payment • Your card details stay protected.</p>
+          </section>
+        </form>
+      }
+
+      <aside class="card summary">
+        <h2>Your next chapter</h2>
+        <img [src]="c.image" [alt]="c.title + ' course artwork'" />
+        <h3>{{ c.title }}</h3>
+        <p class="muted text-sm">{{ chosen().label }} • Beginner friendly</p>
+        <dl>
+          <div><dt>Course plan</dt><dd>{{ money(chosen().price) }}</dd></div>
+          <div><dt>Additional fees</dt><dd>{{ money(0) }}</dd></div>
+        </dl>
+        <div class="total">
+          <span>Total (PKR)</span>
+          <b>{{ money(chosen().price) }}</b>
+        </div>
+        <p class="muted text-xs">One-time payment. No recurring subscription.</p>
+        <ul class="check-list perks">
+          <li><app-icon name="check" [size]="13" /> Guided lessons and practical projects</li>
+          <li><app-icon name="check" [size]="13" /> {{ chosen().months === 12 ? '1 year' : chosen().months + ' months' }} of course access</li>
+          <li><app-icon name="check" [size]="13" /> Certificate of completion</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+}

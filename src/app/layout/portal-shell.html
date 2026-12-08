@@ -1,0 +1,106 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <a [routerLink]="portal() === 'admin' ? '/admin' : '/student'" class="brand">
+      <span class="brand-mark"><app-icon name="book" [size]="22" /></span>
+      <span class="brand-name">Skill Tech <small>PRO</small></span>
+    </a>
+
+    <p class="workspace">{{ portal() === 'admin' ? 'Admin workspace' : 'Student workspace' }}</p>
+
+    <nav class="side-nav" aria-label="Primary">
+      @for (item of nav(); track item.link) {
+        <a
+          [routerLink]="item.link"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <app-icon [name]="item.icon" [size]="19" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="support">
+      <app-icon name="help" [size]="20" />
+      <strong>Need a hand?</strong>
+      <p>Our support team is here to help.</p>
+      <a href="mailto:hello@skilltechpro.com" class="link text-xs">Contact support <app-icon name="arrow-right" [size]="12" /></a>
+    </div>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <div class="scrim" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <div class="workspace-area">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" type="button" aria-label="Open navigation" (click)="sidebarOpen.set(true)">
+        <app-icon name="menu" [size]="22" />
+      </button>
+      <span class="panel-title">{{ panelTitle() }}</span>
+
+      <form class="search-box top-search" (ngSubmit)="search()">
+        <app-icon name="search" [size]="16" />
+        <input
+          class="input"
+          name="q"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          [placeholder]="portal() === 'admin' ? 'Search students…' : 'Search my courses…'"
+          aria-label="Search"
+        />
+      </form>
+
+      <div class="pop-wrap">
+        <button class="icon-btn" type="button" aria-label="Notifications" (click)="toggle('bell')">
+          <app-icon name="bell" [size]="20" />
+          @if (notices().length) {
+            <span class="dot"></span>
+          }
+        </button>
+        @if (menu() === 'bell') {
+          <div class="popover notices">
+            <p class="pop-title">Notifications</p>
+            @for (n of notices(); track $index) {
+              <a [routerLink]="n.link" class="notice-row">
+                <strong>{{ n.title }}</strong>
+                <span>{{ n.detail }}</span>
+              </a>
+            } @empty {
+              <p class="muted text-sm pad">You're all caught up.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="pop-wrap">
+        <button class="account" type="button" (click)="toggle('account')" [attr.aria-expanded]="menu() === 'account'">
+          <app-icon name="user" [size]="22" />
+          <span class="account-name">{{ auth.user()?.fullName }}</span>
+          <app-icon name="chevron-down" [size]="14" />
+        </button>
+        @if (menu() === 'account') {
+          <div class="popover account-menu">
+            <div class="who">
+              <strong>{{ auth.user()?.fullName }}</strong>
+              <span>{{ auth.user()?.email }}</span>
+            </div>
+            <a [routerLink]="portal() === 'admin' ? '/admin/settings' : '/student/settings'">
+              <app-icon name="settings" [size]="16" /> Settings
+            </a>
+            <a routerLink="/"><app-icon name="arrow-up-right" [size]="16" /> View website</a>
+            <button type="button" (click)="signOut()"><app-icon name="logout" [size]="16" /> Sign out</button>
+          </div>
+        }
+      </div>
+    </header>
+
+    @if (menu() !== 'none') {
+      <div class="click-away" (click)="menu.set('none')"></div>
+    }
+
+    <main class="page-body">
+      <router-outlet />
+    </main>
+  </div>
+</div>
