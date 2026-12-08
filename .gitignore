@@ -49,3 +49,7 @@ api/**/obj/
 
 # Legacy static demo dependencies
 legacy-static-demo/node_modules-old/
+
+.vercel
+.vercel
+.env*

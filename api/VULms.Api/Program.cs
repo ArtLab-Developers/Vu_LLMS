@@ -2,14 +2,38 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.IdentityModel.Tokens;
 using VULms.Api.Data;
 using VULms.Api.Services;
 
+// Store DateTime values as-is on PostgreSQL (matches SQL Server's datetime2 behaviour).
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosts such as Render pass the port to listen on in PORT.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
+// Production uses PostgreSQL via DATABASE_URL; local development keeps SQL Server.
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+var usePostgres = !string.IsNullOrWhiteSpace(databaseUrl);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+{
+    if (usePostgres)
+    {
+        options.UseNpgsql(PostgresConnection.FromUrl(databaseUrl!));
+    }
+    else
+    {
+        options.UseSqlServer(builder.Configuration.GetConnectionString("Default"));
+    }
+});
 
 builder.Services.AddScoped<JwtTokenService>();
 
@@ -82,7 +106,27 @@ using (var scope = app.Services.CreateScope())
         db.Database.EnsureCreated();
     }
 
-    SchemaPatcher.Apply(db);
+    // A hosted PostgreSQL database may already hold other tables (e.g. Neon Auth),
+    // which makes EnsureCreated skip ours: create them when the Users table is missing.
+    if (usePostgres)
+    {
+        var usersExists = db.Database
+            .SqlQueryRaw<bool>("SELECT to_regclass('public.\"Users\"') IS NOT NULL AS \"Value\"")
+            .AsEnumerable()
+            .First();
+        if (!usersExists)
+        {
+            db.GetService<Microsoft.EntityFrameworkCore.Storage.IRelationalDatabaseCreator>().CreateTables();
+        }
+    }
+
+    // SchemaPatcher upgrades old SQL Server databases; a new PostgreSQL database
+    // is created complete above.
+    if (!usePostgres)
+    {
+        SchemaPatcher.Apply(db);
+    }
+
     DbInitializer.Seed(db);
 }
 
@@ -96,5 +140,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();

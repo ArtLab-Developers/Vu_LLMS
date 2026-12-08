@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: vu-lms-api
+    runtime: docker
+    plan: free
+    rootDir: api/VULms.Api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Cors__AllowedOrigins__0
+        value: https://vu-lms-nine.vercel.app
+      - key: Cors__AllowedOrigins__1
+        value: http://localhost:5000
