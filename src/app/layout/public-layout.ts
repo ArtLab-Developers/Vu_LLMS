@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { Auth, homeFor } from '../core/auth';
 import { catalogCourses } from '../core/catalog';
+import { Theme } from '../core/theme';
 import { Icon } from '../shared/icon';
 import { SiteFooter } from './site-footer';
 
@@ -19,7 +20,7 @@ import { SiteFooter } from './site-footer';
       <div class="container shell">
         <div class="bar">
           <a routerLink="/" class="brand" aria-label="Skill Tech Pro home">
-            <span class="logo"><app-icon name="book" [size]="18" [stroke]="2" /></span>
+            <span class="logo"><img src="logo/logo.png" alt="Skill Tech Pro" /></span>
             <span class="wordmark">skilltech pro</span>
           </a>
 
@@ -62,6 +63,11 @@ import { SiteFooter } from './site-footer';
           </nav>
 
           <div class="actions">
+            <button class="icon-btn theme-btn" type="button" (click)="theme.toggle()"
+              [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+              [attr.title]="theme.dark() ? 'Light mode' : 'Dark mode'">
+              <app-icon [name]="theme.dark() ? 'sun' : 'moon'" [size]="18" />
+            </button>
             @if (auth.isLoggedIn()) {
               <a class="btn btn-primary go" [routerLink]="home()">
                 {{ auth.role() === 'Student' ? 'My learning' : 'Admin panel' }}
@@ -101,6 +107,10 @@ import { SiteFooter } from './site-footer';
         }
       </div>
       <div class="sheet-cta">
+        <button class="theme-row" type="button" (click)="theme.toggle()">
+          <app-icon [name]="theme.dark() ? 'sun' : 'moon'" [size]="18" />
+          {{ theme.dark() ? 'Switch to light mode' : 'Switch to dark mode' }}
+        </button>
         @if (auth.isLoggedIn()) {
           <a class="btn btn-primary btn-block btn-lg" [routerLink]="home()">{{ auth.role() === 'Student' ? 'My learning' : 'Admin panel' }}</a>
         } @else {
@@ -199,13 +209,19 @@ import { SiteFooter } from './site-footer';
     .logo {
       display: grid;
       place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      color: #fff;
-      background: linear-gradient(135deg, #2864f0 0%, #6a5cf0 60%, #8654cf 100%);
-      box-shadow: 0 6px 16px -4px rgba(40, 100, 240, 0.55);
+      width: 40px;
+      height: 40px;
+      overflow: hidden;
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      img {
+        /* The png is a padded square: scale it about its centre and let the
+           box clip the empty margin, so the mark itself fills the slot. */
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(1.9);
+      }
     }
     .brand:hover .logo {
       transform: rotate(-8deg) scale(1.06);
@@ -423,6 +439,23 @@ import { SiteFooter } from './site-footer';
         color: var(--primary);
       }
     }
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+      &:hover {
+        color: var(--navy);
+        border-color: var(--border-strong);
+        transform: rotate(-12deg);
+      }
+    }
     .go {
       position: relative;
       overflow: hidden;
@@ -567,6 +600,51 @@ import { SiteFooter } from './site-footer';
       gap: 10px;
       margin-top: auto;
     }
+    .theme-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      app-icon {
+        color: var(--primary);
+      }
+    }
+
+    /* ---------- Dark theme ---------- */
+    :host-context([data-theme='dark']) .logo img {
+      filter: invert(1);
+    }
+    :host-context([data-theme='dark']) .scrolled .bar,
+    :host-context([data-theme='dark']) .menu-open .bar {
+      border-color: rgba(120, 150, 210, 0.28);
+      background: rgba(13, 20, 35, 0.78);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 12px 40px -12px rgba(0, 0, 0, 0.7);
+    }
+    :host-context([data-theme='dark']) .mega {
+      background: rgba(13, 20, 35, 0.97);
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.75);
+    }
+    :host-context([data-theme='dark']) .nav > a:hover,
+    :host-context([data-theme='dark']) .mega-trigger:hover > a {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    :host-context([data-theme='dark']) .sheet {
+      background:
+        radial-gradient(80% 50% at 100% 0%, rgba(134, 84, 207, 0.18), transparent 60%),
+        radial-gradient(70% 50% at 0% 100%, rgba(40, 100, 240, 0.18), transparent 60%),
+        #0a1120;
+    }
 
     @media (max-width: 900px) {
       .nav,
@@ -595,6 +673,7 @@ import { SiteFooter } from './site-footer';
 })
 export class PublicLayout {
   protected readonly auth = inject(Auth);
+  protected readonly theme = inject(Theme);
   protected readonly courses = catalogCourses;
   protected readonly menuOpen = signal(false);
   protected readonly megaOpen = signal(false);

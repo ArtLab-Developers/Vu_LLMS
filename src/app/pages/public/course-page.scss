@@ -40,7 +40,7 @@
 
 .body {
   padding: 48px 0 88px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .layout {
@@ -172,7 +172,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
 

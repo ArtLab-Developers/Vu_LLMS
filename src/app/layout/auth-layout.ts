@@ -10,7 +10,10 @@ import { Icon } from '../shared/icon';
   template: `
     <header>
       <div class="container bar">
-        <a routerLink="/" class="wordmark">skilltech pro</a>
+        <a routerLink="/" class="wordmark brand">
+          <span class="logo"><img src="logo/logo.png" alt="Skill Tech Pro" /></span>
+          <span>skilltech pro</span>
+        </a>
         <a routerLink="/courses" class="back"><app-icon name="arrow-left" [size]="14" /> Back to courses</a>
       </div>
     </header>
@@ -35,7 +38,7 @@ import { Icon } from '../shared/icon';
     }
     header,
     footer {
-      background: #fff;
+      background: var(--surface);
     }
     header {
       border-bottom: 1px solid var(--border);
@@ -46,6 +49,28 @@ import { Icon } from '../shared/icon';
       justify-content: space-between;
       gap: 16px;
       height: 76px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(1.9);
+      }
+    }
+    :host-context([data-theme='dark']) .logo img {
+      filter: invert(1);
     }
     .small {
       height: auto;

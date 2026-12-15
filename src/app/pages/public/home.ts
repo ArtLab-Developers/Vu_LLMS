@@ -163,7 +163,7 @@ import { Icon } from '../../shared/icon';
       margin: 0;
       border-radius: var(--radius);
       overflow: hidden;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
 
@@ -194,7 +194,7 @@ import { Icon } from '../../shared/icon';
       }
     }
     .stats-strip {
-      background: #fff;
+      background: var(--surface);
       border-block: 1px solid var(--border);
     }
     .strip {

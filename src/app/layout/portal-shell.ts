@@ -7,6 +7,7 @@ import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import { Enrollment, StudentOverview } from '../core/models';
 import { Toast } from '../core/ui';
+import { Theme } from '../core/theme';
 import { Icon } from '../shared/icon';
 
 type Portal = 'admin' | 'student';
@@ -52,6 +53,7 @@ const NAV: Record<Portal, NavItem[]> = {
 export class PortalShell {
   protected readonly auth = inject(Auth);
   protected readonly toast = inject(Toast);
+  protected readonly theme = inject(Theme);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
 

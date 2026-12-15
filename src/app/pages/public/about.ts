@@ -10,7 +10,7 @@ import { Icon } from '../../shared/icon';
     <section class="section intro">
       <div class="container">
         <span class="eyebrow">About Skill Tech Pro</span>
-        <h1 class="display">A practical education.<br />A world of possibilities.</h1>
+        <h1 class="display">A Practical Education.<br />A World Of Possibilities.</h1>
         <p class="lead">We help curious people turn digital ambition into real-world ability.</p>
       </div>
     </section>
@@ -18,7 +18,7 @@ import { Icon } from '../../shared/icon';
     <section class="section white">
       <div class="container story">
         <div>
-          <h2>Skills that open doors.</h2>
+          <h2>Skills That Open Doors.</h2>
           <p class="strong big">Technology moves fast. Learning should help you move forward with it.</p>
           <p class="lead">
             Skill Tech Pro is a digital learning platform focused on practical, accessible education. Our courses
@@ -33,13 +33,13 @@ import { Icon } from '../../shared/icon';
       <div class="container pillars">
         <div class="card pillar">
           <span class="eyebrow">Our mission</span>
-          <h3>Make digital skills accessible.</h3>
-          <p>Give learners a clear, flexible path to practical skills they can use with confidence.</p>
+          <h3>Make Digital Skills Accessible.</h3>
+          <p>Give Learners A Clear, Flexible Path To Practical Skills They Can Use With Confidence.</p>
         </div>
         <div class="card pillar">
           <span class="eyebrow">Our vision</span>
-          <h3>Opportunity through learning.</h3>
-          <p>A future where anyone with curiosity can build the skills to create, contribute and grow.</p>
+          <h3>Opportunity Through Learning.</h3>
+          <p>A Future Where Anyone With Curiosity Can Build The Skills To Create, Contribute And Grow.</p>
         </div>
       </div>
     </section>
@@ -48,8 +48,8 @@ import { Icon } from '../../shared/icon';
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Our approach</span>
-          <h2>Learning with purpose.</h2>
-          <p>Everything we build starts with the learner.</p>
+          <h2>Learning With Purpose.</h2>
+          <p>Everything We Build Starts With The Learner.</p>
         </div>
         <div class="approach">
           @for (a of approach; track a.title) {

@@ -44,7 +44,7 @@ import { Icon } from '../shared/icon';
         <div class="cols">
           <div class="brand">
             <a routerLink="/" class="logo-row" aria-label="Skill Tech Pro home">
-              <span class="logo"><app-icon name="book" [size]="18" [stroke]="2" /></span>
+              <span class="logo"><img src="logo/logo.png" alt="Skill Tech Pro" /></span>
               <span class="wordmark light">skilltech pro</span>
             </a>
             <p>Practical skills. Real possibilities. Learn at your pace and build a portfolio that opens doors.</p>
@@ -182,7 +182,7 @@ import { Icon } from '../shared/icon';
       margin: 16px 0 10px;
       font-size: clamp(28px, 3.6vw, 40px);
       line-height: 1.1;
-      letter-spacing: -0.03em;
+      letter-spacing: 0.02em;
       color: #fff;
     }
     .grad {
@@ -204,7 +204,7 @@ import { Icon } from '../shared/icon';
     }
     .btn-light {
       gap: 8px;
-      color: var(--navy);
+      color: #101d3d;
       background: #fff;
       box-shadow: 0 10px 30px -10px rgba(122, 162, 255, 0.8);
       app-icon {
@@ -251,11 +251,18 @@ import { Icon } from '../shared/icon';
     .logo {
       display: grid;
       place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      color: #fff;
-      background: linear-gradient(135deg, #2864f0 0%, #6a5cf0 60%, #8654cf 100%);
+      width: 40px;
+      height: 40px;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(1.9);
+        /* The footer stays dark in both themes, so the mark is always white. */
+        filter: invert(1);
+      }
     }
     .mail {
       display: inline-flex;

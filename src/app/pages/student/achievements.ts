@@ -93,7 +93,7 @@ export class Achievements implements OnInit {
   <rect x="40" y="40" width="1120" height="770" rx="24" fill="#fff" stroke="#dbe6ff" stroke-width="3"/>
   <circle cx="600" cy="175" r="38" fill="none" stroke="#2864f0" stroke-width="5"/>
   <path d="M582 205 572 265 600 250 628 265 618 205" fill="none" stroke="#2864f0" stroke-width="5" stroke-linejoin="round"/>
-  <g font-family="Inter, Segoe UI, Arial, sans-serif" text-anchor="middle">
+  <g font-family="Manrope, Segoe UI, Arial, sans-serif" text-anchor="middle">
     <text x="600" y="320" font-size="22" font-weight="700" fill="#2864f0" letter-spacing="3">SKILL TECH PRO</text>
     <text x="600" y="365" font-size="18" fill="#667085" letter-spacing="2">CERTIFICATE OF COMPLETION</text>
     <text x="600" y="460" font-size="58" font-weight="700" fill="#101d3d">${name}</text>
